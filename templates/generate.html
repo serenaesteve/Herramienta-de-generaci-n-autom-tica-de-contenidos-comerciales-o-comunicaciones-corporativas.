@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Generar — {{ tmpl.name }}{% endblock %}
+{% block content %}
+
+<section class="gen-hero">
+  <div class="blob blob--teal blob--sm"></div>
+  <div class="gen-hero-inner">
+    <div class="gen-breadcrumb"><a href="{{ url_for('index') }}">Inicio</a> <span>/</span> Generar</div>
+    <h1 class="gen-title">{{ tmpl.name }}</h1>
+  </div>
+</section>
+
+<section class="section section--purple">
+  <div class="section-inner gen-layout">
+
+    <!-- LEFT: FORM -->
+    <div class="gen-form-wrap">
+      <div class="gen-switcher">
+        <label class="gen-switcher-label">Plantilla</label>
+        <select id="type-switcher" onchange="location.href='?type='+this.value">
+          {% for t in all_templates %}
+          <option value="{{ t.type }}" {% if t.type == tmpl.type %}selected{% endif %}>{{ t.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="gen-options">
+        <div class="field">
+          <label>Tono</label>
+          <div class="pill-group" id="tone-group">
+            {% for tone in ['profesional','formal','cercano','persuasivo','directo','entusiasta'] %}
+            <button type="button" class="pill {% if tone == 'profesional' %}pill--active{% endif %}" data-val="{{ tone }}">{{ tone }}</button>
+            {% endfor %}
+          </div>
+          <input type="hidden" id="tone-val" value="profesional">
+        </div>
+        <div class="field">
+          <label>Idioma</label>
+          <select id="lang-val">
+            <option value="es">Español</option>
+            <option value="en">Inglés</option>
+            <option value="ca">Catalán</option>
+            <option value="fr">Francés</option>
+            <option value="de">Alemán</option>
+          </select>
+        </div>
+      </div>
+
+      <form id="gen-form">
+        {% for field in fields %}
+        <div class="field">
+          <label>{{ field.replace('_',' ').capitalize() }}</label>
+          {% if field in ['objetivo','puntos_clave','mensaje','diferenciadores','beneficios_clave','secciones'] %}
+          <textarea name="{{ field }}" rows="3" placeholder="{{ field.replace('_',' ').capitalize() }}..."></textarea>
+          {% else %}
+          <input type="text" name="{{ field }}" placeholder="{{ field.replace('_',' ').capitalize() }}...">
+          {% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn-submit btn-generate" id="gen-btn">
+          <span id="btn-text">Generar contenido →</span>
+          <span id="btn-loader" style="display:none">Generando...</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- RIGHT: OUTPUT -->
+    <div class="gen-output-wrap">
+      <div class="output-header">
+        <span class="output-label">Resultado</span>
+        <button class="btn-copy" id="copy-btn" onclick="copyOutput()" style="display:none">Copiar</button>
+      </div>
+      <div class="output-empty" id="output-empty">
+        <div class="output-empty-icon">✦</div>
+        <p>El contenido generado aparecerá aquí</p>
+      </div>
+      <div class="output-text" id="output-text"></div>
+      <div class="output-error" id="output-error"></div>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script>
+const form = document.getElementById('gen-form');
+const genBtn = document.getElementById('gen-btn');
+const btnText = document.getElementById('btn-text');
+const btnLoader = document.getElementById('btn-loader');
+const outputText = document.getElementById('output-text');
+const outputEmpty = document.getElementById('output-empty');
+const outputError = document.getElementById('output-error');
+const copyBtn = document.getElementById('copy-btn');
+
+// tone pills
+document.querySelectorAll('.pill').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('.pill').forEach(x => x.classList.remove('pill--active'));
+    p.classList.add('pill--active');
+    document.getElementById('tone-val').value = p.dataset.val;
+  });
+});
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  outputError.textContent = '';
+  outputText.textContent = '';
+  outputEmpty.style.display = 'none';
+  copyBtn.style.display = 'none';
+  genBtn.disabled = true;
+  btnText.style.display = 'none';
+  btnLoader.style.display = 'inline';
+
+  const fields = {};
+  new FormData(form).forEach((v, k) => { if (v.trim()) fields[k] = v.trim(); });
+
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        type: '{{ tmpl.type }}',
+        tone: document.getElementById('tone-val').value,
+        language: document.getElementById('lang-val').value,
+        fields
+      })
+    });
+    const data = await res.json();
+    if (data.error) {
+      outputError.textContent = data.error;
+      outputEmpty.style.display = 'flex';
+    } else {
+      outputText.textContent = data.output;
+      copyBtn.style.display = 'inline-block';
+    }
+  } catch(err) {
+    outputError.textContent = 'Error de conexión.';
+  } finally {
+    genBtn.disabled = false;
+    btnText.style.display = 'inline';
+    btnLoader.style.display = 'none';
+  }
+});
+
+function copyOutput() {
+  navigator.clipboard.writeText(outputText.textContent);
+  copyBtn.textContent = '¡Copiado!';
+  setTimeout(() => copyBtn.textContent = 'Copiar', 2000);
+}
+</script>
+{% endblock %}

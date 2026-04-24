@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <div class="blob blob--teal blob--sm"></div>
+  <div class="blob blob--pink blob--sm blob--right"></div>
+  <div class="auth-box">
+    <h1 class="auth-title">Entrar</h1>
+    <form method="POST">
+      <div class="field">
+        <label>Usuario</label>
+        <input type="text" name="username" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label>Contraseña</label>
+        <input type="password" name="password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn-submit">Iniciar sesión</button>
+    </form>
+    <p class="auth-link">¿Sin cuenta? <a href="{{ url_for('register') }}">Regístrate</a></p>
+  </div>
+</section>
+{% endblock %}

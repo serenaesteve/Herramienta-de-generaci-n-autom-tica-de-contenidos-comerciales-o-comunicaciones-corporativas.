@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Registro{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <div class="blob blob--yellow blob--sm"></div>
+  <div class="blob blob--teal blob--sm blob--right"></div>
+  <div class="auth-box">
+    <h1 class="auth-title">Crear cuenta</h1>
+    <form method="POST">
+      <div class="field">
+        <label>Usuario *</label>
+        <input type="text" name="username" required>
+      </div>
+      <div class="field">
+        <label>Contraseña *</label>
+        <input type="password" name="password" required>
+      </div>
+      <div class="field">
+        <label>Empresa <span class="optional">(opcional)</span></label>
+        <input type="text" name="company" placeholder="Acme Corp">
+      </div>
+      <button type="submit" class="btn-submit">Registrarse</button>
+    </form>
+    <p class="auth-link">¿Ya tienes cuenta? <a href="{{ url_for('login') }}">Inicia sesión</a></p>
+  </div>
+</section>
+{% endblock %}

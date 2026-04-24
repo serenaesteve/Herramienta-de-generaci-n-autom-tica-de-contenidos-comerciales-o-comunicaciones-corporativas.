@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Historial{% endblock %}
+{% block content %}
+
+<section class="gen-hero">
+  <div class="blob blob--yellow blob--sm"></div>
+  <div class="gen-hero-inner">
+    <div class="gen-breadcrumb"><a href="{{ url_for('index') }}">Inicio</a> <span>/</span> Historial</div>
+    <h1 class="gen-title">Historial</h1>
+  </div>
+</section>
+
+<section class="section section--purple">
+  <div class="section-inner">
+    {% if contents %}
+    <div class="history-list">
+      {% for c in contents %}
+      <div class="history-item">
+        <div class="history-meta">
+          <span class="history-type">{{ c.type.replace('_',' ') }}</span>
+          <span class="history-date">{{ c.created_at[:16] }}</span>
+          <span class="history-tone">{{ c.tone }}</span>
+        </div>
+        <p class="history-preview">{{ c.output[:120] }}…</p>
+        <div class="history-actions">
+          <a href="{{ url_for('history_detail', cid=c.id) }}" class="btn-sm">Ver completo →</a>
+          <button class="btn-sm btn-sm--danger" onclick="deleteContent({{ c.id }}, this)">Eliminar</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p>Sin contenidos generados todavía.</p>
+      <a href="{{ url_for('generate') }}" class="btn-submit">Generar el primero →</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script>
+async function deleteContent(id, btn) {
+  if (!confirm('¿Eliminar este contenido?')) return;
+  await fetch(`/api/history/${id}/delete`, {method:'POST'});
+  btn.closest('.history-item').remove();
+}
+</script>
+{% endblock %}

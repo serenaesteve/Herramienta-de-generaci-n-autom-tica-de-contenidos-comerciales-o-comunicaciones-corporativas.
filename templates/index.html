@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}ContentGen — Inicio{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="blob blob--teal"></div>
+  <div class="blob blob--yellow"></div>
+  <div class="blob blob--pink"></div>
+
+  <div class="hero-inner">
+    <p class="hero-eyebrow">Herramienta de comunicación corporativa</p>
+    <h1 class="hero-title">Contenidos<br><span class="hero-title--outline">comerciales</span><br>al instante.</h1>
+    <p class="hero-sub">{{ total }} contenidos generados por {{ session.username }}{% if session.company %} · {{ session.company }}{% endif %}</p>
+    <a href="{{ url_for('generate') }}" class="btn-hero">Generar ahora →</a>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    {% for t in templates %}
+      <span class="marquee-item">{{ t.name }}</span>
+      <span class="marquee-dot">✦</span>
+    {% endfor %}
+    {% for t in templates %}
+      <span class="marquee-item">{{ t.name }}</span>
+      <span class="marquee-dot">✦</span>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- TEMPLATES GRID -->
+<section class="section section--purple">
+  <div class="section-inner">
+    <h2 class="section-title">Plantillas</h2>
+    <div class="cards-grid">
+      {% for t in templates %}
+      <a href="{{ url_for('generate', type=t.type) }}" class="card">
+        <span class="card-tag">{{ loop.index0 + 1 }}</span>
+        <h3 class="card-name">{{ t.name }}</h3>
+        <span class="card-arrow">→</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- RECENT -->
+{% if recent %}
+<section class="section section--dark">
+  <div class="section-inner">
+    <h2 class="section-title">Recientes</h2>
+    <div class="recent-list">
+      {% for c in recent %}
+      <a href="{{ url_for('history_detail', cid=c.id) }}" class="recent-item">
+        <span class="recent-type">{{ c.type.replace('_',' ') }}</span>
+        <span class="recent-date">{{ c.created_at[:16] }}</span>
+        <span class="recent-arrow">↗</span>
+      </a>
+      {% endfor %}
+    </div>
+    <a href="{{ url_for('history') }}" class="link-all">Ver todo el historial →</a>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

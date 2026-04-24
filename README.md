@@ -1,1 +1,0 @@
-# Herramienta-de-generaci-n-autom-tica-de-contenidos-comerciales-o-comunicaciones-corporativas.

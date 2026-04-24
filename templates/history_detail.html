@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Detalle{% endblock %}
+{% block content %}
+
+<section class="gen-hero">
+  <div class="blob blob--pink blob--sm"></div>
+  <div class="gen-hero-inner">
+    <div class="gen-breadcrumb">
+      <a href="{{ url_for('index') }}">Inicio</a> <span>/</span>
+      <a href="{{ url_for('history') }}">Historial</a> <span>/</span>
+      Detalle
+    </div>
+    <h1 class="gen-title">{{ content.type.replace('_',' ').capitalize() }}</h1>
+    <p class="gen-hero-meta">{{ content.created_at[:16] }} · tono: {{ content.tone }} · {{ content.language }}</p>
+  </div>
+</section>
+
+<section class="section section--purple">
+  <div class="section-inner detail-layout">
+    <div class="detail-output">
+      <div class="output-header">
+        <span class="output-label">Contenido generado</span>
+        <button class="btn-copy" onclick="copyOutput()">Copiar</button>
+      </div>
+      <div class="output-text output-text--full" id="output-text">{{ content.output }}</div>
+    </div>
+
+    <div class="detail-meta">
+      <h3 class="detail-meta-title">Datos usados</h3>
+      {% for k, v in prompt_data.items() %}
+      <div class="detail-field">
+        <span class="detail-key">{{ k.replace('_',' ') }}</span>
+        <span class="detail-val">{{ v }}</span>
+      </div>
+      {% endfor %}
+      <a href="{{ url_for('generate', type=content.type) }}" class="btn-submit" style="margin-top:1.5rem">Generar de nuevo →</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script>
+function copyOutput() {
+  navigator.clipboard.writeText(document.getElementById('output-text').textContent.trim());
+  event.target.textContent = '¡Copiado!';
+  setTimeout(() => event.target.textContent = 'Copiar', 2000);
+}
+</script>
+{% endblock %}
